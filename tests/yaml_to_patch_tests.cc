@@ -263,3 +263,24 @@ PatchData:
 	CHECK(!pd.is_module_bypassed(0));
 	CHECK(!pd.is_module_bypassed(2));
 }
+
+TEST_CASE("Patch without cables or mappings") {
+	std::string yaml =
+		// clang-format off
+R"(
+PatchData:
+  patch_name: NoCables
+  module_slugs:
+    0: PanelMedium
+    1: Module1
+)";
+	// clang-format on
+
+	MetaModule::PatchData pd;
+	CHECK(MetaModule::yaml_string_to_patch(yaml, pd));
+	CHECK(pd.patch_name.is_equal("NoCables"));
+	CHECK(pd.module_slugs.size() == 2);
+	CHECK(pd.int_cables.size() == 0);
+	CHECK(pd.mapped_ins.size() == 0);
+	CHECK(pd.mapped_outs.size() == 0);
+}

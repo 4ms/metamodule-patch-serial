@@ -30,11 +30,19 @@ bool yaml_raw_to_patch(char *yaml, size_t size, PatchData &pd) {
 	if (patchdata.has_child("description"))
 		patchdata["description"] >> pd.description;
 
-	patchdata["module_slugs"] >> pd.module_slugs;
-	patchdata["int_cables"] >> pd.int_cables;
-	patchdata["mapped_ins"] >> pd.mapped_ins;
+	// (Reading a missing key reads through an invalid node id)
+	if (patchdata.has_child("module_slugs"))
+		patchdata["module_slugs"] >> pd.module_slugs;
 
-	patchdata["mapped_outs"] >> pd.mapped_outs;
+	if (patchdata.has_child("int_cables"))
+		patchdata["int_cables"] >> pd.int_cables;
+
+	if (patchdata.has_child("mapped_ins"))
+		patchdata["mapped_ins"] >> pd.mapped_ins;
+
+	if (patchdata.has_child("mapped_outs"))
+		patchdata["mapped_outs"] >> pd.mapped_outs;
+
 	if (patchdata.has_child("static_knobs"))
 		patchdata["static_knobs"] >> pd.static_knobs;
 
