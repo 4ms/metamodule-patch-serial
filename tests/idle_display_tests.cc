@@ -138,6 +138,9 @@ TEST_CASE("Idle Display entry needs a light_id or a position") {
   module_slugs:
     0: HubMedium
     1: VCF
+  int_cables: []
+  mapped_ins: []
+  mapped_outs: []
   idle_displays:
     - module_id: 1
 )";
