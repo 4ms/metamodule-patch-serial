@@ -89,12 +89,12 @@ bool yaml_raw_to_patch(char *yaml, size_t size, PatchData &pd) {
 		patchdata["module_positions"] >> pd.module_positions;
 
 	// Skip invalid entries, rather than keeping a default one
-	if (patchdata.has_child("selected_displays")) {
-		pd.selected_displays.clear();
-		for (auto const node : patchdata["selected_displays"]) {
-			SelectedDisplay ss;
+	if (patchdata.has_child("idle_displays")) {
+		pd.idle_displays.clear();
+		for (auto const node : patchdata["idle_displays"]) {
+			IdleDisplay ss;
 			if (read(node, &ss))
-				pd.selected_displays.push_back(ss);
+				pd.idle_displays.push_back(ss);
 		}
 	}
 

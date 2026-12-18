@@ -351,7 +351,7 @@ bool read(ryml::ConstNodeRef const &n, ModulePosition *pos) {
 	return true;
 }
 
-void write(ryml::NodeRef *n, SelectedDisplay const &ss) {
+void write(ryml::NodeRef *n, IdleDisplay const &ss) {
 	*n |= ryml::MAP;
 	n->append_child() << ryml::key("module_id") << ss.module_id;
 	if (ss.position_mm) {
@@ -362,7 +362,7 @@ void write(ryml::NodeRef *n, SelectedDisplay const &ss) {
 	}
 }
 
-bool read(ryml::ConstNodeRef const &n, SelectedDisplay *ss) {
+bool read(ryml::ConstNodeRef const &n, IdleDisplay *ss) {
 	if (!n.is_map())
 		return false;
 	if (!n.has_child("module_id"))
