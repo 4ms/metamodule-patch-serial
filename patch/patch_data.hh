@@ -26,6 +26,7 @@ struct PatchData {
 	std::vector<ModuleAlias> module_aliases;
 	std::vector<ExpanderConnection> expanders;
 	std::vector<ModulePosition> module_positions;
+	std::vector<IdleDisplay> idle_displays;
 
 	std::vector<uint16_t> module_cores;
 	std::vector<uint32_t> module_loads; //units in ppm of one core
@@ -586,6 +587,11 @@ struct PatchData {
 			if (pos.module_id > module_id)
 				pos.module_id--;
 		}
+
+		for (auto &ss : idle_displays) {
+			if (ss.module_id > module_id)
+				ss.module_id--;
+		}
 	}
 
 	// Removes all cables, mappings, etc for a module
@@ -623,8 +629,47 @@ struct PatchData {
 
 		remove_expanders(module_id);
 
+		remove_idle_displays(module_id);
+
 		// The module's measured load no longer applies
 		clear_load_balance();
+	}
+
+	//
+	// Idle Display
+	//
+
+	// Only one Idle Display is supported for now: setting one replaces any other
+	void set_idle_display(uint16_t module_id, uint16_t light_id) {
+		idle_displays.clear();
+		idle_displays.push_back({.module_id = module_id, .light_id = light_id});
+	}
+
+	void clear_idle_display() {
+		idle_displays.clear();
+	}
+
+	// Identifies the display by position: see IdleDisplay
+	void set_idle_display_at(uint16_t module_id, float x_mm, float y_mm) {
+		idle_displays.clear();
+		idle_displays.push_back({.module_id = module_id, .position_mm = std::pair{x_mm, y_mm}});
+	}
+
+	// Only matches displays identified by light id
+	bool is_idle_display(uint16_t module_id, uint16_t light_id) const {
+		return std::ranges::any_of(idle_displays, [=](IdleDisplay const &ss) {
+			return ss.module_id == module_id && !ss.position_mm && ss.light_id == light_id;
+		});
+	}
+
+	std::optional<IdleDisplay> find_idle_display() const {
+		if (idle_displays.empty())
+			return std::nullopt;
+		return idle_displays.front();
+	}
+
+	void remove_idle_displays(uint16_t module_id) {
+		std::erase_if(idle_displays, [=](IdleDisplay const &ss) { return ss.module_id == module_id; });
 	}
 
 	//
